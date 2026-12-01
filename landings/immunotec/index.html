@@ -64,6 +64,8 @@
 <meta name="description" content="Tu primer paso con Immunocal es una conversación con Vasil Vasilev, Consultor Independiente de Immunotec. Resuelve tus dudas por WhatsApp y pide en el sitio oficial.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="bg_BG">
 <meta property="og:title" content="Vasil Vasilev · Consultor Independiente de Immunotec">
 <meta property="og:description" content="Immunocal explicado por una persona real. Resuelve tus dudas por WhatsApp y pide en el sitio oficial de Immunotec España.">
 <!-- Ruta definitiva (2026-12-01): vasil.vasilevlegacy.net/landings/immunotec/.
@@ -486,6 +488,40 @@
 <input class="lang-radio" type="radio" name="lang" id="lang-es" checked>
 <input class="lang-radio" type="radio" name="lang" id="lang-en">
 <input class="lang-radio" type="radio" name="lang" id="lang-bg">
+
+<!-- Motor de idioma (mismo script en las cuatro páginas): prioridad
+     ?lang=es|en|bg (parámetro explícito — anuncios de Meta, enlaces del
+     portal) > cookie vl-lang (elección manual, compartida entre los
+     subdominios de vasilevlegacy.net) > idioma del navegador (bg→en→es) >
+     español por defecto. Cambiar el selector escribe la cookie. Script
+     inline propio y mínimo, antes del primer render para evitar parpadeo. -->
+<script>
+(function(){
+  'use strict';
+  var param = (location.search.match(/[?&]lang=(es|en|bg)\b/) || [])[1];
+  var cookie = (document.cookie.match(/(?:^|;\s*)vl-lang=(es|en|bg)\b/) || [])[1];
+  var picked = null;
+  var prefs = (navigator.languages && navigator.languages.length)
+    ? navigator.languages : [navigator.language || 'es'];
+  for (var i = 0; i < prefs.length && !picked; i++) {
+    var L = String(prefs[i]).toLowerCase();
+    if (L.indexOf('bg') === 0) picked = 'bg';
+    else if (L.indexOf('en') === 0) picked = 'en';
+    else if (L.indexOf('es') === 0) picked = 'es';
+  }
+  var lang = param || cookie || picked || 'es';
+  var r = document.getElementById('lang-' + lang);
+  if (r && !r.checked) r.checked = true;
+  document.querySelectorAll('input.lang-radio').forEach(function(rad){
+    rad.addEventListener('change', function(){
+      if (rad.checked) {
+        document.cookie = 'vl-lang=' + rad.id.replace('lang-', '') +
+          ';domain=.vasilevlegacy.net;path=/;max-age=31536000;SameSite=Lax';
+      }
+    });
+  });
+})();
+</script>
 
 <div class="tricolor bg-only" aria-hidden="true"></div>
 <div class="top-bar" aria-hidden="true"></div>
